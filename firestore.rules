@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything unless explicitly matched below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Path ID poisoning guard
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Validation blueprint synced verbatim with firebase-blueprint.json:
+    // - name: string, trimmed length >= 1, maxLength 20
+    // - message: string, trimmed length >= 1, maxLength 120
+    // - createdAt: Firestore server timestamp strictly equal to request.time
+    function isValidGuestbookEntry(data) {
+      return data.keys().hasAll(['name', 'message', 'createdAt'])
+        && data.keys().hasOnly(['name', 'message', 'createdAt'])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 20
+        && data.name.trim().size() >= 1
+        && data.message is string
+        && data.message.size() >= 1
+        && data.message.size() <= 120
+        && data.message.trim().size() >= 1
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    match /guestbook/{entryId} {
+      // Public no-login guestbook (by explicit user requirement).
+      // Single-document get validates entryId; list enforces a bounded query limit (<= 100).
+      allow get: if isValidId(entryId);
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+
+      // Anyone may create a new guestbook entry matching the strict schema and server timestamp.
+      allow create: if isValidId(entryId)
+        && isValidGuestbookEntry(incoming());
+
+      // Guestbook entries are immutable from client SDKs (no anonymous editing or deletion).
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

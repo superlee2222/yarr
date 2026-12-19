@@ -1,0 +1,6 @@
+{
+  "name": "야르 방명록",
+  "description": "심플하고 깔끔한 단일 파일 한 줄 방명록 웹 앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

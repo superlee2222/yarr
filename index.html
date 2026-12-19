@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>야르 방명록 — 한 줄 방명록</title>
+    <meta name="description" content="심플하고 깔끔하게 짧은 인사와 기록을 남기는 야르 방명록입니다." />
+    <meta property="og:title" content="야르 방명록 — 한 줄 방명록" />
+    <meta property="og:description" content="심플하고 깔끔하게 짧은 인사와 기록을 남기는 야르 방명록입니다." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Fonts CDN (외부 라이브러리 CDN만 사용, 오프라인 시 시스템 폰트 자동 대체) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ========================================
+         1. 디자인 토큰 (CSS 변수)
+         VS Code에서 색상이나 여백을 쉽게 수정할 수 있습니다.
+         ======================================== */
+      :root {
+        --bg-canvas: #f7f7f5;
+        --bg-surface: #ffffff;
+        --bg-subtle: #efefe9;
+
+        --border-default: #e4e4de;
+        --border-strong: #cfcfc6;
+
+        --text-primary: #18181b;
+        --text-secondary: #52525b;
+        --text-muted: #71717a;
+
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --accent-text: #ffffff;
+
+        --danger: #b91c1c;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+
+        --success: #15803d;
+        --success-bg: #f0fdf4;
+        --success-border: #bbf7d0;
+
+        --font-display: "Hahmlet", "Plus Jakarta Sans", "Apple SD Gothic Neo", "Malgun Gothic", serif;
+        --font-body: "IBM Plex Sans KR", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+        --radius-card: 14px;
+        --radius-control: 10px;
+        --radius-btn: 10px;
+      }
+
+      /* ========================================
+         2. 기본 초기화 및 접근성
+         ======================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+        font-size: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* ========================================
+         3. 전체 레이아웃
+         ======================================== */
+      .site-header {
+        border-bottom: 1px solid var(--border-default);
+        background-color: var(--bg-canvas);
+      }
+
+      .header-inner {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .brand {
+        font-family: var(--font-display);
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .header-meta {
+        font-size: 13px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .page-container {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 56px 24px 80px;
+      }
+
+      /* ========================================
+         4. 상단 제목 영역
+         ======================================== */
+      .intro-section {
+        margin-bottom: 36px;
+        max-width: 640px;
+      }
+
+      .page-title {
+        margin: 0 0 12px;
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .page-description {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      /* ========================================
+         5. 방명록 작성 폼 카드
+         ======================================== */
+      .composer-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-card);
+        padding: 28px;
+        margin-bottom: 48px;
+      }
+
+      .composer-form {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: end;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .field-label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .field-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.4;
+      }
+
+      .char-counter {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .char-counter.is-near-limit {
+        color: var(--danger);
+      }
+
+      .text-input {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-control);
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-size: 15px;
+        transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .text-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .text-input:hover {
+        border-color: var(--border-strong);
+      }
+
+      .text-input:focus {
+        outline: none;
+        background-color: var(--bg-surface);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      .text-input[aria-invalid="true"] {
+        border-color: var(--danger);
+        background-color: var(--danger-bg);
+      }
+
+      .submit-btn {
+        height: 46px;
+        padding: 0 24px;
+        border: none;
+        border-radius: var(--radius-btn);
+        background-color: var(--accent);
+        color: var(--accent-text);
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .submit-btn:hover {
+        background-color: var(--accent-hover);
+      }
+
+      .submit-btn:active {
+        transform: translateY(1px);
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* 안내/오류 메시지 영역 */
+      .feedback-bar {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+        padding: 10px 14px;
+        border-radius: var(--radius-control);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      .feedback-bar.is-visible {
+        display: flex;
+      }
+
+      .feedback-bar.is-error {
+        background-color: var(--danger-bg);
+        border: 1px solid var(--danger-border);
+        color: var(--danger);
+      }
+
+      .feedback-bar.is-success {
+        background-color: var(--success-bg);
+        border: 1px solid var(--success-border);
+        color: var(--success);
+      }
+
+      .feedback-icon {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+      }
+
+      /* ========================================
+         6. 방명록 목록 헤더 및 카드 그리드
+         ======================================== */
+      .list-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .list-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .list-meta {
+        font-size: 13px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .guestbook-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .entry-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-card);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+        min-height: 140px;
+        transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .entry-card:hover {
+        border-color: var(--border-strong);
+      }
+
+      .entry-card.is-new {
+        animation: cardEnter 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @keyframes cardEnter {
+        from {
+          opacity: 0;
+          transform: translateY(-6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .entry-message {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.65;
+        color: var(--text-primary);
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+
+      .entry-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--bg-subtle);
+      }
+
+      .entry-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        font-size: 13px;
+        color: var(--text-muted);
+        min-width: 0;
+      }
+
+      .entry-author {
+        font-weight: 600;
+        color: var(--text-secondary);
+        overflow-wrap: anywhere;
+      }
+
+      .meta-sep {
+        color: var(--border-strong);
+        user-select: none;
+      }
+
+      .entry-time {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .entry-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .text-btn {
+        background: transparent;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 150ms ease, background-color 150ms ease;
+      }
+
+      .text-btn:hover {
+        color: var(--text-primary);
+        background-color: var(--bg-subtle);
+      }
+
+      .text-btn.is-danger {
+        color: var(--danger);
+      }
+
+      .text-btn.is-danger:hover {
+        background-color: var(--danger-bg);
+      }
+
+      /* ========================================
+         7. 빈 상태 안내
+         ======================================== */
+      .empty-state {
+        display: none;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-card);
+        padding: 56px 24px;
+        text-align: center;
+      }
+
+      .empty-state.is-visible {
+        display: block;
+      }
+
+      .empty-title {
+        margin: 0 0 6px;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .empty-desc {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-muted);
+      }
+
+      /* ========================================
+         8. 푸터
+         ======================================== */
+      .site-footer {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 24px;
+        border-top: 1px solid var(--border-default);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .footer-note {
+        margin: 0;
+      }
+
+      /* ========================================
+         9. 반응형 (태블릿 / 모바일)
+         ======================================== */
+      @media (max-width: 820px) {
+        .composer-form {
+          grid-template-columns: 1fr;
+          align-items: stretch;
+        }
+
+        .submit-btn {
+          width: 100%;
+          height: 48px;
+        }
+
+        .text-input {
+          height: 48px;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .guestbook-grid {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .header-inner {
+          padding: 16px 20px;
+        }
+
+        .page-container {
+          padding: 36px 20px 64px;
+        }
+
+        .composer-card {
+          padding: 20px;
+          margin-bottom: 36px;
+        }
+
+        .entry-card {
+          padding: 20px;
+          min-height: 120px;
+        }
+
+        .text-btn {
+          padding: 6px 10px;
+          font-size: 13px;
+        }
+
+        .site-footer {
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 20px;
+          gap: 6px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand" id="top">야르 방명록</a>
+        <span class="header-meta" id="header-count">기록 0건</span>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <!-- 상단 제목 및 안내 문구 -->
+      <section class="intro-section" aria-labelledby="guestbook-heading">
+        <h1 id="guestbook-heading" class="page-title">한 줄 방명록</h1>
+        <p class="page-description">
+          잠깐 들러 가시나요? 오늘의 기분이나 짧은 안부를 한 줄로 편하게 남겨 주세요.
+        </p>
+      </section>
+
+      <!-- 작성자 이름 / 한 줄 메시지 입력 폼 -->
+      <section class="composer-card" aria-label="방명록 작성">
+        <form id="guestbook-form" class="composer-form" novalidate>
+          <div class="field-group">
+            <label for="author-input" class="field-label">작성자 이름</label>
+            <input
+              id="author-input"
+              name="author"
+              type="text"
+              class="text-input"
+              placeholder="예: 민수"
+              maxlength="20"
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="message-input" class="field-label">한 줄 메시지</label>
+              <span id="char-counter" class="char-counter" aria-live="polite">0 / 120</span>
+            </div>
+            <input
+              id="message-input"
+              name="message"
+              type="text"
+              class="text-input"
+              placeholder="남기고 싶은 말을 한 줄로 적어 주세요."
+              maxlength="120"
+              autocomplete="off"
+            />
+          </div>
+
+          <button type="submit" id="submit-btn" class="submit-btn">등록하기</button>
+        </form>
+
+        <!-- 빈 칸 경고 또는 등록 완료 안내 메시지 -->
+        <div id="feedback-bar" class="feedback-bar" role="alert" aria-live="assertive">
+          <svg
+            id="feedback-icon"
+            class="feedback-icon"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          ></svg>
+          <span id="feedback-text"></span>
+        </div>
+      </section>
+
+      <!-- 방명록 목록 -->
+      <section aria-labelledby="list-heading">
+        <div class="list-header">
+          <h2 id="list-heading" class="list-title">남겨진 기록</h2>
+          <span id="list-meta" class="list-meta">최신순 · 총 0건</span>
+        </div>
+
+        <ul id="guestbook-list" class="guestbook-grid" aria-label="방명록 목록"></ul>
+
+        <div id="empty-state" class="empty-state">
+          <p class="empty-title" id="empty-title">아직 남겨진 방명록이 없습니다.</p>
+          <p class="empty-desc" id="empty-desc">위 입력칸에 이름과 메시지를 적고 첫 번째 기록을 남겨 보세요.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-note">야르 방명록</p>
+      <p class="footer-note">작성한 내용은 방명록 데이터베이스에 저장됩니다.</p>
+    </footer>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        doc,
+        getDoc,
+        getDocFromServer,
+        getDocs,
+        addDoc,
+        query,
+        orderBy,
+        limit,
+        serverTimestamp
+      } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+
+      // ========================================
+      // Firebase 초기화 (firebase-applet-config.json과 동일한 공개 클라이언트 설정)
+      // ========================================
+      const firebaseConfig = {
+        projectId: "gen-lang-client-0241275921",
+        appId: "1:301284624086:web:babec039bd9f4626012b77",
+        apiKey: "AIzaSyBIZROaiKMpVvjsRExF7Pfj714SNlGivas",
+        authDomain: "gen-lang-client-0241275921.firebaseapp.com",
+        firestoreDatabaseId: "ai-studio-d0bf2028-e301-421e-910a-7745d47ef2d2",
+        storageBucket: "gen-lang-client-0241275921.firebasestorage.app",
+        messagingSenderId: "301284624086",
+        measurementId: "",
+        oAuthClientId: "301284624086-sb40ahh2q3hmpjftbb01uqpu31dnpq6e.apps.googleusercontent.com",
+        recaptchaSiteKey: ""
+      };
+
+      const COLLECTION_NAME = "guestbook";
+      const MAX_NAME_LENGTH = 20;
+      const MAX_MESSAGE_LENGTH = 120;
+      const MAX_FETCH_LIMIT = 100;
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+      // ========================================
+      // 구조화된 Firestore 에러 핸들러
+      // ========================================
+      const OperationType = Object.freeze({
+        CREATE: "create",
+        UPDATE: "update",
+        DELETE: "delete",
+        LIST: "list",
+        GET: "get",
+        WRITE: "write"
+      });
+
+      function handleFirestoreError(error, operationType, path) {
+        const errInfo = {
+          error: error instanceof Error ? error.message : String(error),
+          authInfo: {
+            userId: null,
+            email: null,
+            emailVerified: null,
+            isAnonymous: null,
+            tenantId: null,
+            providerInfo: []
+          },
+          operationType: operationType,
+          path: path
+        };
+        console.error("Firestore Error: ", JSON.stringify(errInfo));
+        throw new Error(JSON.stringify(errInfo));
+      }
+
+      function isQuotaError(error) {
+        const text = error instanceof Error ? error.message : String(error);
+        return text.includes("Quota exceeded") || text.includes("resource-exhausted");
+      }
+
+      // 시작 시 Firestore 연결 상태 확인
+      async function testConnection() {
+        try {
+          await getDocFromServer(doc(db, "test", "connection"));
+        } catch (error) {
+          if (error instanceof Error && error.message.includes("the client is offline")) {
+            console.error("Please check your Firebase configuration.");
+          }
+        }
+      }
+      testConnection();
+
+      // ========================================
+      // DOM 요소 참조
+      // ========================================
+      const form = document.getElementById("guestbook-form");
+      const authorInput = document.getElementById("author-input");
+      const messageInput = document.getElementById("message-input");
+      const submitBtn = document.getElementById("submit-btn");
+      const charCounter = document.getElementById("char-counter");
+      const feedbackBar = document.getElementById("feedback-bar");
+      const feedbackIcon = document.getElementById("feedback-icon");
+      const feedbackText = document.getElementById("feedback-text");
+      const listEl = document.getElementById("guestbook-list");
+      const emptyState = document.getElementById("empty-state");
+      const emptyTitle = document.getElementById("empty-title");
+      const emptyDesc = document.getElementById("empty-desc");
+      const headerCount = document.getElementById("header-count");
+      const listMeta = document.getElementById("list-meta");
+
+      let entries = [];
+      let isSubmitting = false;
+      let successTimer = null;
+
+      // ========================================
+      // 날짜 포맷팅 (예: 2026-12-06 15:30)
+      // ========================================
+      function padTwo(num) {
+        return String(num).padStart(2, "0");
+      }
+
+      function formatTimestamp(value) {
+        let dateObj = null;
+        if (value && typeof value.toDate === "function") {
+          dateObj = value.toDate();
+        } else if (value instanceof Date) {
+          dateObj = value;
+        } else {
+          dateObj = new Date();
+        }
+
+        const year = dateObj.getFullYear();
+        const month = padTwo(dateObj.getMonth() + 1);
+        const day = padTwo(dateObj.getDate());
+        const hours = padTwo(dateObj.getHours());
+        const minutes = padTwo(dateObj.getMinutes());
+        return year + "-" + month + "-" + day + " " + hours + ":" + minutes;
+      }
+
+      // ========================================
+      // 안내/오류 메시지 표시
+      // ========================================
+      function clearInvalidState() {
+        authorInput.removeAttribute("aria-invalid");
+        messageInput.removeAttribute("aria-invalid");
+      }
+
+      function hideFeedback() {
+        if (successTimer) {
+          window.clearTimeout(successTimer);
+          successTimer = null;
+        }
+        feedbackBar.classList.remove("is-visible", "is-error", "is-success");
+        feedbackText.textContent = "";
+      }
+
+      function showFeedback(type, message) {
+        if (successTimer) {
+          window.clearTimeout(successTimer);
+          successTimer = null;
+        }
+
+        feedbackBar.classList.remove("is-error", "is-success");
+        feedbackBar.classList.add("is-visible", type === "error" ? "is-error" : "is-success");
+        feedbackBar.setAttribute("role", type === "error" ? "alert" : "status");
+        feedbackBar.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
+
+        if (type === "error") {
+          feedbackIcon.innerHTML =
+            '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a1 1 0 00-1 1v3a1 1 0 002 0V7a1 1 0 00-1-1zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>';
+        } else {
+          feedbackIcon.innerHTML =
+            '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>';
+          successTimer = window.setTimeout(hideFeedback, 2600);
+        }
+
+        feedbackText.textContent = message;
+      }
+
+      // ========================================
+      // 글자 수 카운터 업데이트
+      // ========================================
+      function updateCharCounter() {
+        const len = messageInput.value.length;
+        charCounter.textContent = len + " / " + MAX_MESSAGE_LENGTH;
+        if (len >= MAX_MESSAGE_LENGTH) {
+          charCounter.classList.add("is-near-limit");
+        } else {
+          charCounter.classList.remove("is-near-limit");
+        }
+      }
+
+      // ========================================
+      // 상태 화면 (로딩 / 빈 목록 / 에러)
+      // ========================================
+      function showStatusPanel(title, desc) {
+        listEl.textContent = "";
+        emptyTitle.textContent = title;
+        emptyDesc.textContent = desc;
+        emptyState.classList.add("is-visible");
+      }
+
+      // ========================================
+      // 카드 렌더링 (textContent 사용으로 XSS 방지)
+      // ========================================
+      function createCardElement(entry, isNew) {
+        const li = document.createElement("li");
+        li.className = isNew ? "entry-card is-new" : "entry-card";
+
+        const msgEl = document.createElement("p");
+        msgEl.className = "entry-message";
+        msgEl.textContent = entry.message;
+
+        const footer = document.createElement("div");
+        footer.className = "entry-footer";
+
+        const meta = document.createElement("div");
+        meta.className = "entry-meta";
+
+        const authorEl = document.createElement("span");
+        authorEl.className = "entry-author";
+        authorEl.textContent = entry.name;
+
+        const sep = document.createElement("span");
+        sep.className = "meta-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = "·";
+
+        const formattedTime = formatTimestamp(entry.createdAt);
+        const timeEl = document.createElement("time");
+        timeEl.className = "entry-time";
+        timeEl.textContent = formattedTime;
+        timeEl.setAttribute("datetime", formattedTime.replace(" ", "T"));
+
+        meta.appendChild(authorEl);
+        meta.appendChild(sep);
+        meta.appendChild(timeEl);
+
+        footer.appendChild(meta);
+        li.appendChild(msgEl);
+        li.appendChild(footer);
+
+        return li;
+      }
+
+      function renderEntries(newlyAddedId) {
+        const count = entries.length;
+        headerCount.textContent = "기록 " + count + "건";
+        listMeta.textContent = "최신순 · 총 " + count + "건";
+
+        listEl.textContent = "";
+
+        if (count === 0) {
+          showStatusPanel(
+            "아직 남겨진 방명록이 없습니다.",
+            "위 입력칸에 이름과 메시지를 적고 첫 번째 기록을 남겨 보세요."
+          );
+          return;
+        }
+
+        emptyState.classList.remove("is-visible");
+
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < count; i += 1) {
+          const entry = entries[i];
+          fragment.appendChild(createCardElement(entry, entry.id === newlyAddedId));
+        }
+        listEl.appendChild(fragment);
+      }
+
+      // ========================================
+      // Firestore 'guestbook' 최신순 조회
+      // ========================================
+      async function loadEntries() {
+        headerCount.textContent = "불러오는 중";
+        listMeta.textContent = "최신순 · 불러오는 중";
+        showStatusPanel(
+          "방명록을 불러오는 중입니다.",
+          "잠시만 기다려 주세요."
+        );
+
+        try {
+          const q = query(
+            collection(db, COLLECTION_NAME),
+            orderBy("createdAt", "desc"),
+            limit(MAX_FETCH_LIMIT)
+          );
+          const snapshot = await getDocs(q);
+          entries = snapshot.docs.map(function (docSnap) {
+            const data = docSnap.data();
+            return {
+              id: docSnap.id,
+              name: typeof data.name === "string" ? data.name : "",
+              message: typeof data.message === "string" ? data.message : "",
+              createdAt: data.createdAt || null
+            };
+          });
+          renderEntries(null);
+        } catch (error) {
+          headerCount.textContent = "기록 -건";
+          listMeta.textContent = "불러오기 실패";
+          if (isQuotaError(error)) {
+            showStatusPanel(
+              "오늘의 데이터베이스 사용 한도를 초과했습니다.",
+              "잠시 후 다시 시도하거나 내일 다시 이용해 주세요."
+            );
+          } else {
+            showStatusPanel(
+              "방명록을 불러오지 못했습니다.",
+              "네트워크 상태를 확인한 뒤 페이지를 새로고침해 주세요."
+            );
+          }
+          try {
+            handleFirestoreError(error, OperationType.LIST, COLLECTION_NAME);
+          } catch (_loggedError) {
+            // 오류 로그는 handleFirestoreError 내부에서 JSON 형태로 기록됩니다.
+          }
+        }
+      }
+
+      // ========================================
+      // Firestore 'guestbook' 새 글 등록
+      // ========================================
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (isSubmitting) return;
+        clearInvalidState();
+
+        const name = authorInput.value.trim().slice(0, MAX_NAME_LENGTH);
+        const message = messageInput.value.trim().slice(0, MAX_MESSAGE_LENGTH);
+
+        if (!name && !message) {
+          authorInput.setAttribute("aria-invalid", "true");
+          messageInput.setAttribute("aria-invalid", "true");
+          showFeedback("error", "작성자 이름과 한 줄 메시지를 모두 입력해 주세요.");
+          authorInput.focus();
+          return;
+        }
+
+        if (!name) {
+          authorInput.setAttribute("aria-invalid", "true");
+          showFeedback("error", "작성자 이름을 입력해 주세요.");
+          authorInput.focus();
+          return;
+        }
+
+        if (!message) {
+          messageInput.setAttribute("aria-invalid", "true");
+          showFeedback("error", "한 줄 메시지를 입력해 주세요.");
+          messageInput.focus();
+          return;
+        }
+
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "등록 중...";
+
+        try {
+          const docRef = await addDoc(collection(db, COLLECTION_NAME), {
+            name: name,
+            message: message,
+            createdAt: serverTimestamp()
+          });
+
+          let savedEntry = {
+            id: docRef.id,
+            name: name,
+            message: message,
+            createdAt: new Date()
+          };
+
+          try {
+            const savedSnap = await getDoc(docRef);
+            if (savedSnap.exists()) {
+              const data = savedSnap.data();
+              savedEntry = {
+                id: savedSnap.id,
+                name: typeof data.name === "string" ? data.name : name,
+                message: typeof data.message === "string" ? data.message : message,
+                createdAt: data.createdAt || new Date()
+              };
+            }
+          } catch (readError) {
+            try {
+              handleFirestoreError(readError, OperationType.GET, COLLECTION_NAME + "/" + docRef.id);
+            } catch (_loggedReadError) {
+              // 단건 재조회 실패 시 방금 등록한 값을 표시합니다.
+            }
+          }
+
+          entries.unshift(savedEntry);
+          renderEntries(savedEntry.id);
+
+          authorInput.value = "";
+          messageInput.value = "";
+          updateCharCounter();
+          showFeedback("success", "방명록이 등록되었습니다.");
+          authorInput.focus();
+        } catch (error) {
+          if (isQuotaError(error)) {
+            showFeedback("error", "오늘의 데이터베이스 사용 한도를 초과했습니다. 내일 다시 시도해 주세요.");
+          } else {
+            showFeedback("error", "방명록 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+          }
+          try {
+            handleFirestoreError(error, OperationType.CREATE, COLLECTION_NAME);
+          } catch (_loggedError) {
+            // 오류 로그는 handleFirestoreError 내부에서 JSON 형태로 기록됩니다.
+          }
+        } finally {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "등록하기";
+        }
+      });
+
+      authorInput.addEventListener("input", function () {
+        if (authorInput.value.trim()) {
+          authorInput.removeAttribute("aria-invalid");
+        }
+        if (feedbackBar.classList.contains("is-error")) {
+          hideFeedback();
+        }
+      });
+
+      messageInput.addEventListener("input", function () {
+        updateCharCounter();
+        if (messageInput.value.trim()) {
+          messageInput.removeAttribute("aria-invalid");
+        }
+        if (feedbackBar.classList.contains("is-error")) {
+          hideFeedback();
+        }
+      });
+
+      // ========================================
+      // 초기 실행
+      // ========================================
+      updateCharCounter();
+      loadEntries();
+    </script>
+  </body>
+</html>

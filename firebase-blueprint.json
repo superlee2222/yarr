@@ -1,0 +1,37 @@
+{
+  "entities": {
+    "GuestbookEntry": {
+      "title": "GuestbookEntry",
+      "description": "A single public one-line guestbook entry written without login.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Display name of the author."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "One-line guestbook message content."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned Firestore timestamp when the entry was created."
+        }
+      },
+      "required": ["name", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/guestbook/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/GuestbookEntry"
+      },
+      "description": "Public one-line guestbook messages ordered by createdAt descending."
+    }
+  }
+}
